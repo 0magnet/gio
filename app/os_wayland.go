@@ -1696,6 +1696,8 @@ func textInputContentType(hint key.InputHint) (uint32, uint32) {
 	case key.HintPassword:
 		hints = C.ZWP_TEXT_INPUT_V3_CONTENT_HINT_HIDDEN_TEXT | C.ZWP_TEXT_INPUT_V3_CONTENT_HINT_SENSITIVE_DATA
 		purpose = C.ZWP_TEXT_INPUT_V3_CONTENT_PURPOSE_PASSWORD
+	case key.HintTerminal:
+		purpose = C.ZWP_TEXT_INPUT_V3_CONTENT_PURPOSE_TERMINAL
 	}
 	return hints, purpose
 }

@@ -490,7 +490,7 @@ func Java_org_gioui_GioView_onCreateView(env *C.JNIEnv, class C.jclass, view C.j
 		m.getFontScale = getMethodID(env, class, "getFontScale", "()F")
 		m.showTextInput = getMethodID(env, class, "showTextInput", "()V")
 		m.hideTextInput = getMethodID(env, class, "hideTextInput", "()V")
-		m.setInputHint = getMethodID(env, class, "setInputHint", "(I)V")
+		m.setInputHint = getMethodID(env, class, "setInputHint", "(II)V")
 		m.postFrameCallback = getMethodID(env, class, "postFrameCallback", "()V")
 		m.invalidate = getMethodID(env, class, "invalidate", "()V")
 		m.setCursor = getMethodID(env, class, "setCursor", "(I)V")
@@ -1271,16 +1271,20 @@ func (w *window) SetInputHint(mode key.InputHint) {
 		TYPE_TEXT_VARIATION_PASSWORD      = 128
 		TYPE_TEXT_FLAG_CAP_SENTENCES      = 16384
 		TYPE_TEXT_FLAG_AUTO_CORRECT       = 32768
+		TYPE_TEXT_FLAG_NO_SUGGESTIONS     = 524288
 
 		TYPE_CLASS_NUMBER        = 2
 		TYPE_NUMBER_FLAG_DECIMAL = 8192
 		TYPE_NUMBER_FLAG_SIGNED  = 4096
 
 		TYPE_CLASS_PHONE = 3
+
+		// https://developer.android.com/reference/android/view/inputmethod/EditorInfo#IME_FLAG_NO_PERSONALIZED_LEARNING
+		IME_FLAG_NO_PERSONALIZED_LEARNING = 16777216
 	)
 
 	runInJVM(javaVM(), func(env *C.JNIEnv) {
-		var m jvalue
+		var m, opts jvalue
 		switch mode {
 		case key.HintText:
 			m = TYPE_CLASS_TEXT | TYPE_TEXT_FLAG_AUTO_CORRECT | TYPE_TEXT_FLAG_CAP_SENTENCES
@@ -1294,11 +1298,14 @@ func (w *window) SetInputHint(mode key.InputHint) {
 			m = TYPE_CLASS_PHONE
 		case key.HintPassword:
 			m = TYPE_CLASS_TEXT | TYPE_TEXT_VARIATION_PASSWORD
+		case key.HintTerminal:
+			m = TYPE_CLASS_TEXT | TYPE_TEXT_FLAG_NO_SUGGESTIONS
+			opts = IME_FLAG_NO_PERSONALIZED_LEARNING
 		default:
 			m = TYPE_CLASS_TEXT
 		}
 
-		callVoidMethod(env, w.view, gioView.setInputHint, m)
+		callVoidMethod(env, w.view, gioView.setInputHint, m, opts)
 	})
 }
 

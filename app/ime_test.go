@@ -609,3 +609,25 @@ func TestTextInputDeleteRangeUsesUTF8Bytes(t *testing.T) {
 		}
 	}
 }
+
+func TestSnippetCut(t *testing.T) {
+	state := func(text string) editorState {
+		var s editorState
+		n := utf8.RuneCountInString(text)
+		s.Snippet = key.Snippet{Range: key.Range{End: n}, Text: text}
+		s.Selection.Range = key.Range{Start: n, End: n}
+		return s
+	}
+	old := state("echo héllo")
+	if !snippetCut(old, state("echo hé")) {
+		t.Error("runes erased before the caret at the end should be a cut")
+	}
+	if snippetCut(old, state("echo hello")) || snippetCut(old, state("echo héllo!")) || snippetCut(old, state("cho héllo")) {
+		t.Error("a change other than erasing at the end should not be a cut")
+	}
+	away := state("echo hé")
+	away.Selection.Range = key.Range{Start: 2, End: 2}
+	if snippetCut(old, away) {
+		t.Error("a cut that moves the caret away from the end should not be a cut")
+	}
+}
